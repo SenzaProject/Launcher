@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Senza Launcher</string>
+    <string name="lock_desc">Dipakai hanya untuk gestur launcher: kunci layar dan buka panel notifikasi. Tidak membaca isi layar.</string>
+</resources>
