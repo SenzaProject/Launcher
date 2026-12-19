@@ -5,6 +5,10 @@ import android.content.Intent
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.os.Build
 import android.graphics.drawable.Drawable
 import android.os.Handler
 import android.os.Looper
@@ -77,7 +81,7 @@ object Icons {
             d = try { ctx.packageManager.getActivityIcon(app.component) }
             catch (e: Exception) { ctx.packageManager.defaultActivityIcon }
         }
-        val bmp = toBitmap(d!!, 192)
+        val bmp = shaped(d!!, 192, Prefs.iconShape)
         cache.put(key, bmp)
         return bmp
     }
@@ -91,6 +95,37 @@ object Icons {
             val b = bitmap(ctx, app)
             main.post { if (view.tag == app.key) view.setImageBitmap(b) }
         }
+    }
+
+    /** Pratinjau ikon bawaan aplikasi dengan bentuk tertentu (untuk sheet Gaya Ikon). */
+    fun preview(ctx: Context, app: AppInfo, shape: String): Bitmap {
+        val d = try { ctx.packageManager.getActivityIcon(app.component) } catch (e: Exception) { ctx.packageManager.defaultActivityIcon }
+        return shaped(d, 144, shape)
+    }
+
+    private fun shaped(d: Drawable, size: Int, shape: String): Bitmap {
+        if (shape == "orig") return toBitmap(d, size)
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val s = size.toFloat()
+        val path = Path()
+        when (shape) {
+            "circle" -> path.addCircle(s / 2, s / 2, s / 2, Path.Direction.CW)
+            "squircle" -> path.addRoundRect(RectF(0f, 0f, s, s), s * 0.36f, s * 0.36f, Path.Direction.CW)
+            else -> path.addRoundRect(RectF(0f, 0f, s, s), s * 0.2f, s * 0.2f, Path.Direction.CW)
+        }
+        c.clipPath(path)
+        if (Build.VERSION.SDK_INT >= 26 && d is AdaptiveIconDrawable) {
+            val o = (s * 0.25f).toInt(); val e = (s * 1.25f).toInt()
+            d.background?.let { it.setBounds(-o, -o, e, e); it.draw(c) }
+            d.foreground?.let { it.setBounds(-o, -o, e, e); it.draw(c) }
+        } else {
+            c.drawColor(0xFFF4F4F6.toInt())
+            val inset = (s * 0.14f).toInt()
+            d.setBounds(inset, inset, size - inset, size - inset)
+            d.draw(c)
+        }
+        return out
     }
 
     private fun toBitmap(d: Drawable, size: Int): Bitmap {

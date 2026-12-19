@@ -29,6 +29,24 @@ object AppRepo {
 
     fun find(key: String): AppInfo? = apps.firstOrNull { it.key == key }
 
+    private var hiddenRaw = ""
+    private var hiddenSet: Set<String> = emptySet()
+
+    fun hidden(): Set<String> {
+        val raw = Prefs.hiddenApps
+        if (raw != hiddenRaw) {
+            hiddenRaw = raw
+            hiddenSet = try {
+                val a = org.json.JSONArray(raw)
+                (0 until a.length()).map { a.getString(it) }.toSet()
+            } catch (e: Exception) { emptySet() }
+        }
+        return hiddenSet
+    }
+
+    /** Aplikasi yang tampil di laci (tanpa yang disembunyikan lewat XHide). */
+    fun visible(): List<AppInfo> { val h = hidden(); return apps.filter { it.key !in h } }
+
     @Suppress("DEPRECATION")
     private fun categoryOf(i: ApplicationInfo): String {
         if ((i.flags and ApplicationInfo.FLAG_IS_GAME) != 0) return "Game"

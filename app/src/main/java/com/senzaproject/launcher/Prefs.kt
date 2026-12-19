@@ -61,7 +61,7 @@ object Prefs {
 
     // Gestur
     var gSwipeUp by SP("gSwipeUp", "drawer")
-    var gSwipeDown by SP("gSwipeDown", "notif")
+    var gSwipeDown by SP("gSwipeDown", "search")
     var gDoubleTap by SP("gDoubleTap", "lock")
     var gPinch by SP("gPinch", "settings")
     var gTwoFinger by SP("gTwoFinger", "none")
@@ -93,4 +93,21 @@ object Prefs {
     var homeItems by SP("homeItems", "[]")
     var dockItems by SP("dockItems", "[]")
     var initDone by BP("initDone", false)
+
+    // Layar utama (gaya Transsion)
+    var homePages by SP("homePages", "[]")
+    var layoutStyle by SP("layoutStyle", "standard")   // standard | honey
+    var gridCols by IP("gridCols", 4)
+    var gridRows by IP("gridRows", 6)
+    var lockLayout by BP("lockLayout", false)
+    var autoAdd by BP("autoAdd", false)
+    var showSearch by BP("showSearch", false)
+    var sparkle by BP("sparkle", true)
+    var theme by SP("theme", "system")                  // system | light | dark
+    var iconShape by SP("iconShape", "orig")            // orig | circle | squircle | rounded
+    var iconSize by IP("iconSize", 56)
+    var textColor by SP("textColor", "auto")            // auto | white | black
+    var pageEffect by SP("pageEffect", "slide")         // slide | cube | card | zoom
+    var frequent by BP("frequent", true)
+    var hiddenApps by SP("hiddenApps", "[]")
 }

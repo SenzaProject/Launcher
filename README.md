@@ -3,6 +3,16 @@
 Launcher Android clean-room (kode ditulis ulang, identitas SenzaProject) dengan alur seperti XOS Launcher,
 ditambah fitur kustomisasi. Tanpa dependensi pihak ketiga (hanya framework Android + Kotlin stdlib).
 
+## Tampilan ala XOS Launcher
+- Layar utama multi-halaman + titik indikator, efek balik halaman (geser/kubus/kartu/zoom)
+- Kisi Standar atau Kisi Sarang Lebah, ukuran 4x5 / 4x6 / 5x5 / 5x6
+- Folder besar 2x2 (isi 3x3) atau kecil 1x1; jam XOS raksasa tembus pandang
+- Mode edit: tahan ikon lalu seret; bilah atas (Kelompokkan / Hapus / Uninstal), panel bawah (Wallpaper / Widget / Ikon / Pengaturan)
+- Seret ke ikon lain = buat folder; seret ke tepi layar = pindah halaman
+- Sheet Tambahkan Widget (Unggulan / Semua) mendukung widget Android asli (AppWidgetHost)
+- Sheet Gaya Ikon: bentuk (asli/bulat/squircle/kotak bulat) dan ukuran
+- Pengaturan bergaya kartu (terang/gelap), XHide, aplikasi sering digunakan, pulihkan tata letak
+
 ## Fitur
 - Icon pack engine (appfilter.xml ADW/Nova/Apex) + ganti ikon per aplikasi
 - Warna dinamis (wallpaper / aksen sistem / manual)

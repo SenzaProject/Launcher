@@ -11,6 +11,7 @@ object Actions {
     val options: List<Pair<String, String>> = listOf(
         "none" to "Tidak ada",
         "drawer" to "Buka laci aplikasi",
+        "search" to "Cari (laci + papan ketik)",
         "notif" to "Buka panel notifikasi",
         "lock" to "Kunci layar",
         "torch" to "Senter",
@@ -30,6 +31,7 @@ object Actions {
     fun run(a: MainActivity, code: String) {
         when {
             code == "drawer" -> a.openDrawer(false)
+            code == "search" -> a.openDrawer(true)
             code == "notif" -> notif(a)
             code == "lock" -> lock(a)
             code == "torch" -> torch(a)

@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.Dialog
 import android.app.WallpaperManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
@@ -63,6 +64,39 @@ object Ui {
         return 0xFF7C6CFF.toInt()
     }
 
+    // ---------- Tema (terang/gelap) ----------
+    fun isDark(ctx: Context): Boolean = when (Prefs.theme) {
+        "dark" -> true
+        "light" -> false
+        else -> (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    }
+    fun bgColor(ctx: Context): Int = if (isDark(ctx)) 0xFF0E0E12.toInt() else 0xFFF2F3F7.toInt()
+    fun cardColor(ctx: Context): Int = if (isDark(ctx)) 0xFF1C1C22.toInt() else Color.WHITE
+    fun textColor(ctx: Context): Int = if (isDark(ctx)) Color.WHITE else 0xFF111111.toInt()
+    fun subColor(ctx: Context): Int = if (isDark(ctx)) 0x99FFFFFF.toInt() else 0x99000000.toInt()
+
+    /** Warna teks label di layar utama: otomatis mengikuti terang/gelapnya wallpaper. */
+    fun labelColor(ctx: Context): Int = when (Prefs.textColor) {
+        "white" -> Color.WHITE
+        "black" -> Color.BLACK
+        else -> if (wallpaperIsLight(ctx)) Color.BLACK else Color.WHITE
+    }
+
+    private fun wallpaperIsLight(ctx: Context): Boolean {
+        try {
+            if (Build.VERSION.SDK_INT >= 27) {
+                val c = ctx.getSystemService(WallpaperManager::class.java).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+                if (c != null) {
+                    if (Build.VERSION.SDK_INT >= 31) {
+                        return (c.colorHints and android.app.WallpaperColors.HINT_SUPPORTS_DARK_TEXT) != 0
+                    }
+                    return Color.luminance(c.primaryColor.toArgb()) > 0.6f
+                }
+            }
+        } catch (e: Exception) { }
+        return false
+    }
+
     // ---------- Kaca / Liquid Glass ----------
     private fun tint(ctx: Context): Int = mix(0xFF101018.toInt(), accent(ctx), 0.30f)
 
@@ -79,10 +113,10 @@ object Ui {
         if (strong) a = a.coerceAtLeast(200)
         return GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(withAlpha(mix(t, Color.WHITE, 0.10f), a), withAlpha(t, (a * 0.7f).toInt()))
+            intArrayOf(withAlpha(mix(t, Color.WHITE, if (Prefs.sparkle) 0.18f else 0.10f), a), withAlpha(t, (a * 0.7f).toInt()))
         ).apply {
             cornerRadius = r
-            setStroke(dpi(ctx, 1), withAlpha(Color.WHITE, 90))
+            setStroke(dpi(ctx, 1), withAlpha(Color.WHITE, if (Prefs.sparkle) 150 else 90))
         }
     }
 
@@ -106,8 +140,9 @@ object Ui {
     fun styleLabel(tv: TextView) {
         tv.typeface = typeface()
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, Prefs.labelSize.toFloat())
-        tv.setTextColor(Color.WHITE)
-        if (Prefs.labelShadow) tv.setShadowLayer(6f, 0f, 2f, 0x99000000.toInt()) else tv.setShadowLayer(0f, 0f, 0f, 0)
+        val lc = labelColor(tv.context)
+        tv.setTextColor(lc)
+        if (Prefs.labelShadow && lc == Color.WHITE) tv.setShadowLayer(6f, 0f, 2f, 0x99000000.toInt()) else tv.setShadowLayer(0f, 0f, 0f, 0)
     }
 
     // ---------- Animasi ----------
@@ -191,5 +226,43 @@ object GlassDialog {
         }
         val box = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; addView(et); addView(ok) }
         dlg = make(a, title, box)
+    }
+}
+
+
+/** Lembar dari bawah (bottom sheet) bergaya Transsion: kartu berujung bulat, mengikuti tema. */
+object BottomSheet {
+    fun show(a: Activity, content: View): Dialog {
+        val d = Dialog(a)
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val r = Ui.dp(a, 26f)
+        val box = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            val p = Ui.dpi(a, 16)
+            setPadding(p, Ui.dpi(a, 10), p, p + Ui.dpi(a, 10))
+            background = GradientDrawable().apply {
+                setColor(Ui.cardColor(a)); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+            }
+        }
+        box.addView(View(a).apply {
+            background = GradientDrawable().apply { setColor(0x55888888); cornerRadius = Ui.dp(a, 2f) }
+        }, LinearLayout.LayoutParams(Ui.dpi(a, 36), Ui.dpi(a, 4)).apply {
+            gravity = android.view.Gravity.CENTER_HORIZONTAL; bottomMargin = Ui.dpi(a, 12)
+        })
+        box.addView(content, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        d.setContentView(box)
+        d.window?.let { w ->
+            w.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT)
+            w.setGravity(android.view.Gravity.BOTTOM)
+            val lp = w.attributes
+            lp.dimAmount = 0.35f
+            w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            w.attributes = lp
+        }
+        box.translationY = a.resources.displayMetrics.heightPixels.toFloat()
+        box.post { box.animate().translationY(0f).setDuration(Ui.dur()).setInterpolator(Ui.interp()).start() }
+        d.show()
+        return d
     }
 }

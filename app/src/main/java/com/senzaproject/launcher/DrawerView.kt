@@ -114,7 +114,7 @@ class DrawerView(private val act: MainActivity) : FrameLayout(act) {
         chipView.text = if (Prefs.drawerView == "grid") "Grid" else "List"
     }
 
-    private fun filtered(q: String) = AppRepo.apps.filter { it.label.contains(q, true) }
+    private fun filtered(q: String) = AppRepo.visible().filter { it.label.contains(q, true) }
 
     fun rebuild() {
         content.removeAllViews(); headers.clear()
@@ -133,11 +133,13 @@ class DrawerView(private val act: MainActivity) : FrameLayout(act) {
             addHeader("Web")
             content.addView(textRow("Cari \"$q\" di ${providerName()}") { webSearch(q) })
         } else if (Prefs.drawerMode == "category") {
-            val g = AppRepo.apps.groupBy { it.category }
+            addFrequent()
+            val g = AppRepo.visible().groupBy { it.category }
             val order = AppRepo.categoryOrder.filter { g.containsKey(it) } + g.keys.filter { it !in AppRepo.categoryOrder }.sorted()
             for (c in order) addSection(c, g[c] ?: emptyList())
         } else {
-            val g = AppRepo.apps.groupBy { a ->
+            addFrequent()
+            val g = AppRepo.visible().groupBy { a ->
                 val ch = a.label.trim().firstOrNull()?.uppercaseChar()
                 if (ch != null && ch.isLetter()) ch.toString() else "#"
             }
@@ -150,6 +152,13 @@ class DrawerView(private val act: MainActivity) : FrameLayout(act) {
                 text = l; setTextColor(Ui.accentLight(act)); textSize = 10f; gravity = Gravity.CENTER
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         } else sidebar.visibility = GONE
+    }
+
+    private fun addFrequent() {
+        if (!Prefs.frequent) return
+        val hidden = AppRepo.hidden()
+        val top = Home.top(8).filter { it !in hidden }.mapNotNull { AppRepo.find(it) }.take(4)
+        if (top.isNotEmpty()) addSection("Sering digunakan", top)
     }
 
     private fun addHeader(t: String) {
