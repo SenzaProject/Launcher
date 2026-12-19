@@ -122,7 +122,7 @@ object Ui {
 
     fun drawerBg(ctx: Context): Drawable {
         val base = mix(0xFF0B0B12.toInt(), accent(ctx), 0.15f)
-        val a = if (Prefs.glass) (110 + Prefs.glassAlpha).coerceAtMost(230) else 245
+        val a = if (Prefs.glass) (215 + Prefs.glassAlpha / 8).coerceAtMost(235) else 250
         return ColorDrawable(withAlpha(base, a))
     }
 

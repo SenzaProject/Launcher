@@ -42,6 +42,7 @@ class DrawerView(private val act: MainActivity) : FrameLayout(act) {
 
     init {
         background = Ui.drawerBg(act)
+        isClickable = true   // jangan teruskan sentuhan ke layar utama di belakang
         col.orientation = LinearLayout.VERTICAL
 
         val bar = LinearLayout(act).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -49,7 +50,7 @@ class DrawerView(private val act: MainActivity) : FrameLayout(act) {
             hint = "Cari aplikasi, kontak, web"
             setHintTextColor(0x99FFFFFF.toInt()); setTextColor(Color.WHITE); textSize = 15f
             setSingleLine(); imeOptions = EditorInfo.IME_ACTION_SEARCH
-            background = Ui.glass(act, 26f)
+            background = Ui.glass(act, 26f, true)
             setPadding(dpi(16), 0, dpi(16), 0)
         }
         bar.addView(search, LinearLayout.LayoutParams(0, dpi(48), 1f))
@@ -241,6 +242,7 @@ class DrawerView(private val act: MainActivity) : FrameLayout(act) {
     fun open(focusSearch: Boolean) {
         if (isOpen) return
         isOpen = true
+        act.setHomeHidden(true)
         suppress = true; search.setText(""); suppress = false
         updateChips(); rebuild()
         scroll.scrollTo(0, 0)
@@ -258,6 +260,7 @@ class DrawerView(private val act: MainActivity) : FrameLayout(act) {
     fun close() {
         if (!isOpen) return
         isOpen = false
+        act.setHomeHidden(false)
         (act.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(windowToken, 0)
         search.clearFocus()
         val h = (if (height > 0) height else resources.displayMetrics.heightPixels).toFloat()

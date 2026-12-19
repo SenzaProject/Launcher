@@ -313,7 +313,18 @@ class MainActivity : Activity() {
         if (::drawer.isInitialized) drawer.rebuild()
     }
 
-    fun openDrawer(focus: Boolean) = drawer.open(focus)
+    fun openDrawer(focus: Boolean) {
+        if (editMode && dragItem == null) exitEdit()
+        drawer.open(focus)
+    }
+
+    /** Sembunyikan layar utama saat laci terbuka agar tidak menumpuk di belakangnya. */
+    fun setHomeHidden(hide: Boolean) {
+        if (!::homeCol.isInitialized) return
+        val k = if (hide) 0.94f else 1f
+        homeCol.animate().alpha(if (hide) 0f else 1f).scaleX(k).scaleY(k)
+            .setDuration(Ui.dur()).setInterpolator(Ui.interp()).start()
+    }
 
     // ================= Data =================
     fun savePages(dropEmpty: Boolean) {
